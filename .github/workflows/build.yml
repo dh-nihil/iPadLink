@@ -1,0 +1,103 @@
+name: Build iPadLink
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  protocol-tests:
+    name: Protocol Unit Tests & Sync Check (Linux)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure & Build Shared Protocol (GCC)
+        run: |
+          cmake -S shared -B build-gcc -G Ninja -DCMAKE_CXX_COMPILER=g++ -DCMAKE_CXX_FLAGS="-Wall -Wextra -Werror"
+          cmake --build build-gcc
+          ctest --test-dir build-gcc --output-on-failure
+
+      - name: Configure & Build Shared Protocol (Clang)
+        run: |
+          cmake -S shared -B build-clang -G Ninja -DCMAKE_CXX_COMPILER=clang++ -DCMAKE_CXX_FLAGS="-Wall -Wextra -Werror"
+          cmake --build build-clang
+          ctest --test-dir build-clang --output-on-failure
+
+      - name: Verify C++ <-> Swift Protocol Sync & Configs
+        run: python3 scripts/verify_protocol_sync.py
+
+  build-windows:
+    name: Build Windows Host (iPadLink.exe)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure CMake (Release, AMF v1.5.3 enabled)
+        run: cmake -S windows -B build-win -A x64 -DIPADLINK_ENABLE_AMF=ON
+
+      - name: Build iPadLink.exe
+        run: cmake --build build-win --config Release --parallel
+
+      - name: Stage Windows Bundle
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist/iPadLink-Windows | Out-Null
+          Copy-Item build-win/Release/iPadLink.exe dist/iPadLink-Windows/
+          Copy-Item scripts/setup-windows.ps1 dist/iPadLink-Windows/
+          Copy-Item README.md dist/iPadLink-Windows/
+
+      - name: Upload Windows Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: iPadLink-Windows-x64
+          path: dist/iPadLink-Windows/
+          if-no-files-found: error
+
+  build-ipad:
+    name: Build Unsigned iPadOS IPA (App + ReplayKit Extension)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode Project
+        working-directory: ipad
+        run: xcodegen generate
+
+      - name: Build Unsigned Release Device Bundle
+        working-directory: ipad
+        run: |
+          xcodebuild \
+            -project iPadLink.xcodeproj \
+            -scheme iPadLink \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
+
+      - name: Package Unsigned .ipa & Verify Broadcast Extension
+        working-directory: ipad
+        run: |
+          APP_PATH="build/Build/Products/Release-iphoneos/iPadLink.app"
+          test -d "$APP_PATH"
+          test -d "$APP_PATH/PlugIns/iPadLinkBroadcast.appex"
+          rm -rf Payload iPadLink.ipa
+          mkdir -p Payload
+          cp -R "$APP_PATH" Payload/
+          zip -qry iPadLink.ipa Payload
+          ls -lh iPadLink.ipa
+
+      - name: Upload iPadOS Unsigned IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: iPadLink-iPadOS-unsigned-ipa
+          path: ipad/iPadLink.ipa
+          if-no-files-found: error

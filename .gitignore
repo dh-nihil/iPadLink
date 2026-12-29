@@ -1,0 +1,24 @@
+# Build outputs
+build*/
+dist/
+out/
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+
+# Xcode / XcodeGen generated
+ipad/*.xcodeproj/
+ipad/*.xcworkspace/
+ipad/build/
+ipad/Payload/
+ipad/*.ipa
+*.xcuserstate
+DerivedData/
+
+# OS / IDE files
+.DS_Store
+Thumbs.db
+.vs/
+.vscode/
+*.user
+*.log

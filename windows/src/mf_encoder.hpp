@@ -4,6 +4,7 @@
 
 #include <mfapi.h>
 #include <mftransform.h>
+#include <strmif.h>
 #include <codecapi.h>
 #include <wrl/client.h>
 

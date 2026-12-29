@@ -78,6 +78,7 @@ target_link_libraries(iPadLink PRIVATE
     mfuuid
     mf
     wmcodecdspuuid
+    strmiids
     ws2_32
     setupapi
     cfgmgr32

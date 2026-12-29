@@ -52,6 +52,7 @@ jobs:
           Copy-Item build-win/Release/iPadLink.exe dist/iPadLink-Windows/
           Copy-Item scripts/setup-windows.ps1 dist/iPadLink-Windows/
           Copy-Item README.md dist/iPadLink-Windows/
+          Copy-Item LICENSE dist/iPadLink-Windows/
 
       - name: Upload Windows Artifact
         uses: actions/upload-artifact@v4

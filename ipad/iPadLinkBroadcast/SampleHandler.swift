@@ -178,15 +178,18 @@ final class SampleHandler: RPBroadcastSampleHandler {
         teardownEncoder()
 
         var session: VTCompressionSession?
-        let encoderSpec: [CFString: Any] = [
-            kVTVideoEncoderSpecification_EnableHardwareAcceleratedVideoEncoder: true,
-        ]
+        var encoderSpec: CFDictionary?
+        if #available(iOS 17.4, *) {
+            encoderSpec = [
+                kVTVideoEncoderSpecification_EnableHardwareAcceleratedVideoEncoder: true,
+            ] as CFDictionary
+        }
         let status = VTCompressionSessionCreate(
             allocator: kCFAllocatorDefault,
             width: width,
             height: height,
             codecType: kCMVideoCodecType_HEVC,
-            encoderSpecification: encoderSpec as CFDictionary,
+            encoderSpecification: encoderSpec,
             imageBufferAttributes: nil,
             compressedDataAllocator: nil,
             outputCallback: nil,

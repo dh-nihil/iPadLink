@@ -162,15 +162,12 @@ final class VideoDecoder {
             kCVPixelBufferPixelFormatTypeKey: kCVPixelFormatType_420YpCbCr8BiPlanarVideoRange,
             kCVPixelBufferMetalCompatibilityKey: true,
         ]
-        let decoderSpec: [CFString: Any] = [
-            kVTVideoDecoderSpecification_EnableHardwareAcceleratedVideoDecoder: true,
-        ]
 
         var newSession: VTDecompressionSession?
         let status = VTDecompressionSessionCreate(
             allocator: kCFAllocatorDefault,
             formatDescription: fmt,
-            decoderSpecification: decoderSpec as CFDictionary,
+            decoderSpecification: nil,
             imageBufferAttributes: pixelAttrs as CFDictionary,
             outputCallback: nil,
             decompressionSessionOut: &newSession

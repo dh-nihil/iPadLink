@@ -80,10 +80,12 @@ final class DisplayViewController: UIViewController {
         statusLabel.font = .systemFont(ofSize: 16, weight: .medium)
         statusLabel.text = "USB-C bağlantısı bekleniyor...\nDoğal Çözünürlük: \(Int(nativeBounds.width))×\(Int(nativeBounds.height)) @ 60Hz\n\nMod 2 (Ekranı Windows'a Aktar) için aşağıdaki düğmeye dokunun:"
 
+        let broadcastBundleId = (Bundle.main.bundleIdentifier ?? "com.ipadlink.app") + ".broadcast"
+
         // Pre-bound ReplayKit broadcast picker (launches iPadLinkBroadcast extension).
         broadcastPickerContainer.translatesAutoresizingMaskIntoConstraints = false
         let picker = RPSystemBroadcastPickerView(frame: CGRect(x: 0, y: 0, width: 64, height: 64))
-        picker.preferredExtension = "com.ipadlink.app.broadcast"
+        picker.preferredExtension = broadcastBundleId
         picker.showsMicrophoneButton = false
         picker.backgroundColor = UIColor.systemBlue
         picker.layer.cornerRadius = 32
@@ -159,7 +161,8 @@ final class DisplayViewController: UIViewController {
         styleMenuButton(hudToggleButton, action: #selector(toggleHud))
 
         let menuBroadcastBtn = RPSystemBroadcastPickerView(frame: CGRect(x: 0, y: 0, width: 220, height: 38))
-        menuBroadcastBtn.preferredExtension = "com.ipadlink.app.broadcast"
+        menuBroadcastBtn.translatesAutoresizingMaskIntoConstraints = false
+        menuBroadcastBtn.preferredExtension = broadcastBundleId
         menuBroadcastBtn.showsMicrophoneButton = false
         menuBroadcastBtn.backgroundColor = UIColor.systemBlue.withAlphaComponent(0.3)
         menuBroadcastBtn.layer.cornerRadius = 8
@@ -180,6 +183,8 @@ final class DisplayViewController: UIViewController {
         view.addSubview(quickMenuPanel)
 
         NSLayoutConstraint.activate([
+            menuBroadcastBtn.heightAnchor.constraint(equalToConstant: 38),
+
             hudLabel.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 8),
             hudLabel.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor, constant: 12),
             hudLabel.heightAnchor.constraint(equalToConstant: 26),

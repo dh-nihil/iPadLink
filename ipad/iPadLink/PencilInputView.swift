@@ -1,3 +1,4 @@
+import QuartzCore
 import UIKit
 
 final class PencilInputView: UIView, UIPencilInteractionDelegate {
@@ -276,7 +277,7 @@ final class PencilInputView: UIView, UIPencilInteractionDelegate {
 
     @available(iOS 17.5, *)
     func pencilInteraction(_ interaction: UIPencilInteraction, didReceiveSqueeze squeeze: UIPencilInteraction.Squeeze) {
-        guard squeeze.phase == .began else { return }
+        guard squeeze.phase == .ended else { return }
         onPencilAction?(IPadLinkProtocol.InputPencilActionPayload(action: .squeeze, state: 0))
     }
 }
